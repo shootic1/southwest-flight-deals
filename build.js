@@ -29,16 +29,48 @@ if (fares.length) {
   if (deals['return'] < deals.depart) fail('"deals.return" is before "deals.depart".');
 }
 
+const airline = cfg.airline || {};
+if (!String(cfg.legalName || '').trim()) fail('"legalName" is empty in site.config.json. The page needs to say who operates it.');
+if (!String(airline.name || '').trim() || !String(airline.website || '').trim()) fail('"airline" needs a "name" and a "website", for example "Delta Air Lines" and "delta.com".');
+const destinations = Array.isArray(cfg.destinations) ? cfg.destinations : [];
+destinations.forEach((d) => {
+  if (!d.image || !fs.existsSync(path.join(SRC, 'images', d.image))) fail('Destination ' + d.city + ' points to a picture that is not in src/images: ' + d.image);
+});
+
+// ---- colour theme ------------------------------------------------------------
+// "navy" is the look the source files are written in. Any other theme is a list of colour swaps in src/themes.
+const themeName = String(cfg.theme || 'navy').trim().toLowerCase();
+let themeColors = {};
+if (themeName !== 'navy') {
+  const themeFile = path.join(SRC, 'themes', themeName + '.json');
+  const known = ['navy'].concat(fs.existsSync(path.join(SRC, 'themes')) ? fs.readdirSync(path.join(SRC, 'themes')).filter((f) => /\.json$/.test(f)).map((f) => f.replace(/\.json$/, '')) : []);
+  if (!/^[a-z0-9-]+$/.test(themeName) || !fs.existsSync(themeFile)) fail('"theme" is "' + cfg.theme + '", which is not a theme this site has. Use one of: ' + known.join(', ') + '.');
+  try { themeColors = JSON.parse(fs.readFileSync(themeFile, 'utf8')).colors || {}; }
+  catch (e) { fail('src/themes/' + themeName + '.json is not valid JSON (' + e.message + ').'); }
+}
+const toHex = (r, g, b) => '#' + [r, g, b].map((v) => Number(v).toString(16).padStart(2, '0')).join('').toUpperCase();
+const paint = (text) => {
+  if (!Object.keys(themeColors).length) return text;
+  return text
+    .replace(/(#|%23)([0-9a-fA-F]{6})\b/g, (m, mark, hex) => { const to = themeColors['#' + hex.toUpperCase()]; return to ? mark + to.slice(1) : m; })
+    .replace(/(rgba?\(\s*)(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/g, (m, open, r, g, b) => {
+      const to = themeColors[toHex(r, g, b)];
+      return to ? open + [1, 3, 5].map((i) => parseInt(to.slice(i, i + 2), 16)).join(',') : m;
+    });
+};
+
 const props = {
   brand: cfg.brand, legal: cfg.legalName, phone: cfg.phone, hours: cfg.callHours || '', accent: cfg.accentColor || '#FFB020',
-  supportEmail: cfg.supportEmail || '', resultsSite: cfg.resultsSite, deals: { found: deals.found, depart: deals.depart, 'return': deals['return'], fares: fares }
+  supportEmail: cfg.supportEmail || '', resultsSite: cfg.resultsSite, privacyUrl: cfg.privacyUrl || '', termsUrl: cfg.termsUrl || '',
+  airline: airline, popularAirports: cfg.popularAirports || [], destinations: destinations,
+  deals: { found: deals.found, depart: deals.depart, 'return': deals['return'], fares: fares }
 };
 
 // ---- render the page once, so the phone number, fares and notices are in the HTML itself --------
 const runtimeSrc = read('runtime.js');
 const logicSrc = read('logic.js');
-const template = read('template.html');
-const css = read('styles.css');
+const template = paint(read('template.html'));
+const css = paint(read('styles.css'));
 
 const box = { console };
 box.globalThis = box;
@@ -51,14 +83,16 @@ fares.forEach((f) => {
   if (!page.ap(f.from) || !page.ap(f.to)) fail('Deal ' + f.from + ' to ' + f.to + ' uses an airport code the page does not know. Use a 3-letter code from the airport list in src/logic.js.');
   if (!(Number(f.price) > 0)) fail('Deal ' + f.from + ' to ' + f.to + ' needs a price as a number, for example 187.');
 });
+destinations.forEach((d) => { if (!page.ap(d.code)) fail('Destination ' + d.city + ' uses an airport code the page does not know: ' + d.code); });
+(cfg.popularAirports || []).forEach((c) => { if (!page.ap(c)) fail('"popularAirports" has an airport code the page does not know: ' + c); });
 const tree = box.SiteRuntime.parse(template);
 const bodyHtml = box.SiteRuntime.toHTML(box.SiteRuntime.render(tree, page.renderVals(), []));
 
 // ---- write the files ---------------------------------------------------------------------------
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const title = 'Southwest Airlines Flight Deals | ' + cfg.brand;
-const description = 'Call a ' + cfg.brand + ' travel expert or search online for Southwest Airlines flights. ' + cfg.brand + ' is an independent travel agency, not Southwest Airlines.';
-const icon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232459E6'/%3E%3Cpath d='M7 15.5 25 7l-7.5 18-2-7.800z' fill='%23fff'/%3E%3C/svg%3E";
+const title = airline.name + ' Flight Deals | ' + cfg.brand;
+const description = 'Call a ' + cfg.brand + ' travel expert or search online for ' + airline.name + ' flights. ' + cfg.brand + ' is an independent travel agency, not ' + airline.name + '.';
+const icon = paint("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232459E6'/%3E%3Cpath d='M7 15.5 25 7l-7.5 18-2-7.800z' fill='%23fff'/%3E%3C/svg%3E");
 
 const html = [
   '<!doctype html>',
@@ -69,7 +103,7 @@ const html = [
   '<title>' + esc(title) + '</title>',
   '<meta name="description" content="' + esc(description) + '">',
   cfg.hideFromSearchEngines ? '<meta name="robots" content="noindex, follow">' : '',
-  '<meta name="theme-color" content="#071226">',
+  '<meta name="theme-color" content="' + paint('#071226') + '">',
   '<meta name="format-detection" content="telephone=yes">',
   '<link rel="icon" href="' + icon + '">',
   '<link rel="preconnect" href="https://fonts.googleapis.com">',
@@ -105,4 +139,4 @@ fs.readdirSync(path.join(SRC, 'images')).forEach((f) => fs.copyFileSync(path.joi
 
 const kb = (f) => (fs.statSync(path.join(OUT, f)).size / 1024).toFixed(0) + ' KB';
 console.log('Built dist/  index.html ' + kb('index.html') + ', app.js ' + kb('app.js') + ', styles.css ' + kb('styles.css'));
-console.log('Brand: ' + cfg.brand + ' | Phone: ' + cfg.phone + ' | Deals shown: ' + page.renderVals().deals.length + (cfg.hideFromSearchEngines ? ' | Hidden from search engines' : ''));
+console.log('Airline: ' + airline.name + ' | Theme: ' + themeName + ' | Brand: ' + cfg.brand + ' | Phone: ' + cfg.phone + ' | Deals shown: ' + page.renderVals().deals.length + (cfg.hideFromSearchEngines ? ' | Hidden from search engines' : ''));

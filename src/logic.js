@@ -7,11 +7,11 @@ class Component extends DCLogic {
   };
 
   // Results site. The URL pattern in buildUrl() is the one the live site's own search form produces.
-  resultsOrigin() { return String(this.props.resultsSite || 'https://www.cheapticketsdeal.com').replace(/\/+$/, ''); }
+  resultsOrigin() { return String(this.props.resultsSite || '').replace(/\/+$/, ''); }
 
   // Business identity shown on the page. It must match the business name used in the ads and said on calls.
-  brand() { return String(this.props.brand ?? '').trim() || 'CheapTicketsDeal'; }
-  legal() { return String(this.props.legal ?? '').trim() || 'Aerodrome Flyers Technology LTD'; }
+  brand() { return String(this.props.brand ?? '').trim(); }
+  legal() { return String(this.props.legal ?? '').trim(); }
   hours() { return String(this.props.hours ?? '').trim(); }
 
   // One phone number for every call option. Change it in the Tweaks panel or here.
@@ -21,6 +21,8 @@ class Component extends DCLogic {
   airports() {
     if (!this._ap) {
       this._ap = [
+        ['JFK', 'New York', 'NY', 'John F. Kennedy International'], ['EWR', 'Newark', 'NJ', 'Newark Liberty International'],
+        ['DFW', 'Dallas', 'TX', 'Dallas Fort Worth International'], ['IAH', 'Houston', 'TX', 'George Bush Intercontinental'],
         ['ABQ', 'Albuquerque', 'NM', 'Albuquerque International Sunport'], ['ALB', 'Albany', 'NY', 'Albany International'],
         ['ANC', 'Anchorage', 'AK', 'Ted Stevens Anchorage International'], ['ATL', 'Atlanta', 'GA', 'Hartsfield-Jackson Atlanta International'],
         ['AUS', 'Austin', 'TX', 'Austin-Bergstrom International'], ['BDL', 'Hartford', 'CT', 'Bradley International'],
@@ -94,7 +96,7 @@ class Component extends DCLogic {
     const s = (q || '').trim().toLowerCase();
     if (!s || (sel && q === this.label(sel))) {
       const rec = (this.state.recent || []).filter((c) => c !== other);
-      const pop = ['DEN', 'LAS', 'MDW', 'BWI', 'DAL', 'PHX', 'HOU', 'MCO'].filter((c) => c !== other && rec.indexOf(c) < 0);
+      const pop = (this.props.popularAirports || []).filter((c) => this.ap(c) && c !== other && rec.indexOf(c) < 0);
       return { title: rec.length ? 'Recent and popular airports' : 'Popular airports', list: rec.concat(pop).slice(0, 6).map((c) => this.ap(c)).filter(Boolean) };
     }
     const hits = [];
@@ -303,6 +305,7 @@ class Component extends DCLogic {
     else if (s.depart) calSummary = this.short(s.depart) + (rt ? ', add a return date' : ', one way');
     const dd = this.dealData(), dealsLive = !!dd.found && !!dd.depart && !!dd.ret && dd.depart >= this.today();
     const longDay = (k) => this.parts(k).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    const air = this.props.airline || {};
     const phone = this.phone(), telHref = this.tel(), accent = this.props.accent ?? '#FFB020', brand = this.brand(), site = this.resultsOrigin();
     const allDeals = (dealsLive ? dd.list : []).map((r) => {
       const name = this.ap(r[0]).city + ' to ' + this.ap(r[1]).city;
@@ -329,8 +332,10 @@ class Component extends DCLogic {
 
     return {
       accent: accent, brand: brand, brandHome: brand + ' home', legal: this.legal(), hours: this.hours(), hasHours: !!this.hours(),
-      email: String(this.props.supportEmail || ''), mailHref: 'mailto:' + String(this.props.supportEmail || ''),
-      aboutUrl: site + '/about', contactUrl: site + '/contact', privacyUrl: site + '/privacy-policy', termsUrl: site + '/terms-and-conditions',
+      email: String(this.props.supportEmail || ''), mailHref: 'mailto:' + String(this.props.supportEmail || ''), hasEmail: !!String(this.props.supportEmail || '').trim(),
+      privacyUrl: this.props.privacyUrl || site + '/privacy-policy', termsUrl: this.props.termsUrl || site + '/terms-and-conditions',
+      airline: air.name || '', airlineShort: air.shortName || air.name || '', airlineSite: air.website || '', loyalty: air.loyaltyProgram || 'frequent flyer', airlineLegal: air.legalName || air.name || '',
+      dests: (this.props.destinations || []).filter((d) => this.ap(d.code)).map((d) => ({ code: d.code, city: d.city, text: d.text || '', img: 'images/' + d.image, cta: 'Search flights to ' + d.city, pick: () => this.go(d.code) })),
       openMenu: s.open === 'menu', toggleMenu: () => this.setState({ open: s.open === 'menu' ? null : 'menu' }),
       closeAll: () => this.setState({ open: null }),
       anyOpen: s.open === 'from' || s.open === 'to' || s.open === 'dates' || s.open === 'pax',
@@ -386,8 +391,7 @@ class Component extends DCLogic {
       featA: feat.a || '', featB: feat.b || '', featName: feat.name || '', featDates: feat.dates || '', featPrice: feat.price || '', lowFare: feat.price || '',
       featUrl: feat.url || '#search',
       foundLabel: foundLabel,
-      dealDates: longDay(dd.depart) + ' to ' + longDay(dd.ret) + ', ' + this.parts(dd.ret).getFullYear(),
-      goLAS: () => this.go('LAS'), goMCO: () => this.go('MCO'), goDEN: () => this.go('DEN'), goLAX: () => this.go('LAX')
+      dealDates: longDay(dd.depart) + ' to ' + longDay(dd.ret) + ', ' + this.parts(dd.ret).getFullYear()
     };
   }
 }

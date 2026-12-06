@@ -1,12 +1,23 @@
-# Southwest flight deals landing page
+# Southwest Airlines flight deals landing page
 
-A landing page for CheapTicketsDeal's Southwest Airlines call ads on Google and Bing.
+A landing page for Southwest Airlines call ads on Google and Bing.
 It is a plain website with no frameworks and nothing to install.
 
 ## Put it live with GitHub and Vercel
 
-1. On github.com, create a new repository (for example `southwest-flight-deals`).
-2. Upload everything in this folder to it ("Add file" > "Upload files", then drag the whole contents in).
+1. On github.com, create a new, empty repository named `southwest-flight-deals`. Do this before you push.
+2. Push this folder to it:
+
+   ```
+   cd ~/Desktop/southwest-flight-deals
+   git init
+   git add .
+   git commit -m "Southwest Airlines flight deals landing page"
+   git branch -M main
+   git remote add origin https://github.com/YOUR-GITHUB-USERNAME/southwest-flight-deals.git
+   git push -u origin main
+   ```
+
 3. On vercel.com, choose "Add New" > "Project" and import that repository.
 4. Leave every setting as it is and press "Deploy". Vercel reads `vercel.json`, runs `node build.js` and serves the `dist` folder.
 
@@ -22,9 +33,14 @@ Edit `site.config.json`. You can do this on GitHub with the pencil button.
 | `legalName` | Company shown as "operated by". |
 | `phone` | The number behind every call button, for example `(888) 910-0597`. |
 | `callHours` | Shown as "Phone lines open ...". Leave as `""` to hide it. Example: `"8 AM to 11 PM ET, every day"`. |
-| `supportEmail` | Email shown in the help and about sections. |
+| `supportEmail` | Email shown in the help and about sections. Leave as `""` to hide it. |
 | `accentColor` | Colour of the call and search buttons. |
-| `resultsSite` | Site that search results open on. |
+| `theme` | Colour theme of the whole page: `navy` or `teal`. The pictures in `src/images` are not recoloured, so swap them too if you change this. |
+| `resultsSite` | Site that search results and deal links open on. |
+| `privacyUrl`, `termsUrl` | Where the Privacy Policy and Terms links go. |
+| `airline` | The airline this page is about: its name, short name, website and loyalty program. |
+| `popularAirports` | Airport codes suggested first in the search boxes. |
+| `destinations` | The four destination tiles: airport `code`, `city`, a line of `text` and a picture from `src/images`. |
 | `hideFromSearchEngines` | `true` keeps the page out of Google and Bing search results (ads still work). Set to `false` once the page is on your real domain, if you want it indexed. |
 | `deals.found` | Date the fares were checked, as `YYYY-MM-DD`. Shown on the page. |
 | `deals.depart`, `deals.return` | Travel dates the fares are for. |
@@ -35,10 +51,10 @@ If a setting is wrong, the Vercel build stops and its log says what to fix. The 
 
 ## Before you run ads
 
-- Put the page on your own domain in Vercel (Project > Settings > Domains), for example `deals.cheapticketsdeal.com`. Google checks the phone number on the same website the ad points to.
+- Put the page on your own domain in Vercel (Project > Settings > Domains), for example `deals.yourdomain.com`. Google checks the phone number on the same website the ad points to.
 - Use the same phone number in the ads as in `site.config.json`.
 - Agents need to answer calls with the business name shown in the ad.
-- Check the fares against southwest.com before calling them deals.
+- Check the fares against the airline's own website before calling them deals.
 
 ## Change the wording or design
 

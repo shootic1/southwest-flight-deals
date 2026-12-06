@@ -1,23 +1,93 @@
 {
-  "brand": "CheapTicketsDeal",
+  "brand": "Flight Finder",
   "legalName": "Aerodrome Flyers Technology LTD",
   "phone": "(888) 910-0597",
   "callHours": "",
-  "supportEmail": "support@cheapticketsdeal.com",
+  "supportEmail": "",
   "accentColor": "#FFB020",
+  "theme": "navy",
   "resultsSite": "https://www.cheapticketsdeal.com",
+  "privacyUrl": "https://www.cheapticketsdeal.com/privacy-policy",
+  "termsUrl": "https://www.cheapticketsdeal.com/terms-and-conditions",
   "hideFromSearchEngines": true,
+  "airline": {
+    "name": "Southwest Airlines",
+    "shortName": "Southwest",
+    "website": "southwest.com",
+    "loyaltyProgram": "Rapid Rewards",
+    "legalName": "Southwest Airlines Co."
+  },
+  "popularAirports": [
+    "DEN",
+    "LAS",
+    "MDW",
+    "BWI",
+    "DAL",
+    "PHX",
+    "HOU",
+    "MCO"
+  ],
+  "destinations": [
+    {
+      "code": "LAS",
+      "city": "Las Vegas",
+      "text": "Harry Reid International, a short ride from the Strip.",
+      "image": "dest-las-vegas.jpg"
+    },
+    {
+      "code": "MCO",
+      "city": "Orlando",
+      "text": "Orlando International, the main airport for the theme parks.",
+      "image": "dest-orlando.jpg"
+    },
+    {
+      "code": "DEN",
+      "city": "Denver",
+      "text": "Denver International, the gateway to the Rocky Mountains.",
+      "image": "dest-denver.jpg"
+    },
+    {
+      "code": "LAX",
+      "city": "Los Angeles",
+      "text": "Los Angeles International, on the coast near the beach cities.",
+      "image": "dest-los-angeles.jpg"
+    }
+  ],
   "deals": {
     "found": "2026-12-06",
     "depart": "2027-01-19",
     "return": "2027-01-26",
     "fares": [
-      { "from": "SAN", "to": "SJC", "price": 187 },
-      { "from": "DAL", "to": "AUS", "price": 207 },
-      { "from": "DAL", "to": "HOU", "price": 247 },
-      { "from": "DEN", "to": "PHX", "price": 247 },
-      { "from": "BWI", "to": "MCO", "price": 288 },
-      { "from": "LAX", "to": "LAS", "price": 353 }
+      {
+        "from": "SAN",
+        "to": "SJC",
+        "price": 187
+      },
+      {
+        "from": "DAL",
+        "to": "AUS",
+        "price": 207
+      },
+      {
+        "from": "DAL",
+        "to": "HOU",
+        "price": 247
+      },
+      {
+        "from": "DEN",
+        "to": "PHX",
+        "price": 247
+      },
+      {
+        "from": "BWI",
+        "to": "MCO",
+        "price": 288
+      },
+      {
+        "from": "LAX",
+        "to": "LAS",
+        "price": 353
+      }
     ]
   }
 }

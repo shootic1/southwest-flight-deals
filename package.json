@@ -2,7 +2,7 @@
   "name": "southwest-flight-deals",
   "version": "1.0.0",
   "private": true,
-  "description": "CheapTicketsDeal landing page for Southwest Airlines flight deals (call ads on Google and Bing).",
+  "description": "Southwest Airlines flight deals landing page for call ads on Google and Bing.",
   "scripts": {
     "build": "node build.js"
   }
